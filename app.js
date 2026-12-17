@@ -1,430 +1,236 @@
-const NEWS_API =
-    "https://freenewsapi.ai/v1/search?host=www.20min.ch&lang=de&sort=date&size=30";
 
-const newsContainer = document.getElementById("news-container");
-const loading = document.getElementById("loading");
-const errorMessage = document.getElementById("error");
-const refreshButton = document.getElementById("refreshNews");
-const topicFilter = document.getElementById("topicFilter");
+const WINT_LAT = 47.4988;
+const WINT_LON = 8.7237;
 
-let loadedArticles = [];
+const LAT = 47.3769;
+const LON = 8.5417;
 
+let map;
 
-/* -----------------------------
-   NEWS LADEN
------------------------------ */
 
-async function loadNews() {
+// Buttons
+$(document).ready(function () {
 
-    loading.classList.remove("d-none");
-    errorMessage.classList.add("d-none");
+    $("#cat-button").click(function () {
+        loadCat();
+    });
 
-    newsContainer.innerHTML = "";
+    $("#bitcoin-button").click(function () {
+        loadBitcoin();
+    });
 
-    try {
+    $("#weather-button").click(function () {
+        loadWeather();
+    });
 
-        const response = await fetch(NEWS_API);
+    $("#charging-button").click(function () {
+        loadChargingStations();
+    });
 
-        if (!response.ok) {
-            throw new Error("News konnten nicht geladen werden.");
-        }
+    $("#map-button").click(function () {
+        loadMap();
+    });
 
-        const data = await response.json();
+});
 
-        loadedArticles = data.results || [];
 
-        loading.classList.add("d-none");
+// A: Katzenbild
+function loadCat() {
 
-        applyFilter();
+    const url =
+        "https://api.thecatapi.com/v1/images/search";
 
-    } catch (error) {
+    $.getJSON(url, function (data) {
 
-        console.error("Fehler beim Laden der News:", error);
+        const imageUrl = data[0].url;
 
-        loading.classList.add("d-none");
-        errorMessage.classList.remove("d-none");
-
-    }
-}
-
-
-/* -----------------------------
-   NEWS ANZEIGEN
------------------------------ */
-
-function renderNews(articles) {
-
-    newsContainer.innerHTML = "";
-
-    if (articles.length === 0) {
-
-        const messageColumn = document.createElement("div");
-        messageColumn.className = "col-12";
-
-        const alert = document.createElement("div");
-        alert.className = "alert alert-warning";
-        alert.textContent =
-            "Für dieses Thema wurden momentan keine Artikel gefunden.";
-
-        messageColumn.appendChild(alert);
-        newsContainer.appendChild(messageColumn);
-
-        return;
-    }
-
-
-    articles.forEach(article => {
-
-        const column = document.createElement("div");
-
-        column.className =
-            "col-12 col-md-6 col-lg-4";
-
-
-        const card = document.createElement("div");
-
-        card.className =
-            "card h-100 shadow-sm news-card";
-
-
-        const cardBody = document.createElement("div");
-
-        cardBody.className =
-            "card-body d-flex flex-column";
-
-
-        /* Quelle */
-
-        const badge = document.createElement("span");
-
-        badge.className =
-            "badge text-bg-danger mb-3 align-self-start";
-
-        badge.textContent = "20 Minuten";
-
-
-        /* Titel */
-
-        const title = document.createElement("h3");
-
-        title.className = "h5";
-
-        title.textContent =
-            article.title || "Kein Titel vorhanden";
-
-
-        /* Datum */
-
-        const dateText = document.createElement("p");
-
-        dateText.className =
-            "small text-secondary mt-2";
-
-
-        if (article.published_at) {
-
-            const date =
-                new Date(article.published_at);
-
-            dateText.textContent =
-                date.toLocaleString(
-                    "de-CH",
-                    {
-                        dateStyle: "medium",
-                        timeStyle: "short"
-                    }
-                );
-
-        } else {
-
-            dateText.textContent =
-                "Datum nicht verfügbar";
-
-        }
-
-
-        /* Beschreibung */
-
-        if (article.description) {
-
-            const description =
-                document.createElement("p");
-
-            description.className =
-                "text-secondary";
-
-            description.textContent =
-                article.description;
-
-            cardBody.appendChild(badge);
-            cardBody.appendChild(title);
-            cardBody.appendChild(dateText);
-            cardBody.appendChild(description);
-
-        } else {
-
-            cardBody.appendChild(badge);
-            cardBody.appendChild(title);
-            cardBody.appendChild(dateText);
-
-        }
-
-
-        /* Artikel-Link */
-
-        const buttonContainer =
-            document.createElement("div");
-
-        buttonContainer.className =
-            "mt-auto";
-
-
-        const link =
-            document.createElement("a");
-
-        link.className =
-            "btn btn-outline-primary";
-
-        link.textContent =
-            "Artikel lesen";
-
-        link.href =
-            article.url;
-
-        link.target =
-            "_blank";
-
-        link.rel =
-            "noopener noreferrer";
-
-
-        buttonContainer.appendChild(link);
-
-        cardBody.appendChild(buttonContainer);
-
-        card.appendChild(cardBody);
-
-        column.appendChild(card);
-
-        newsContainer.appendChild(column);
+        $("#cat-result").html(`
+            <img src="${imageUrl}" class="img-fluid">
+        `);
 
     });
 
 }
 
 
-/* -----------------------------
-   THEMEN FILTER
------------------------------ */
+// B: Bitcoin
+function loadBitcoin() {
 
-function applyFilter() {
+    const url =
+        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,chf";
 
-    const selectedTopic =
-        topicFilter.value;
+    $.getJSON(url, function (data) {
 
+        const usd = data.bitcoin.usd;
+        const chf = data.bitcoin.chf;
 
-    if (selectedTopic === "all") {
+        $("#bitcoin-result").html(`
+            USD: $ ${usd}<br>
+            CHF: ${chf}
+        `);
 
-        renderNews(loadedArticles);
-
-        return;
-
-    }
-
-
-    const filteredArticles =
-        loadedArticles.filter(article => {
-
-            const searchText =
-                (
-                    (article.title || "") +
-                    " " +
-                    (article.description || "")
-                ).toLowerCase();
-
-
-            /* Schweiz */
-
-            if (selectedTopic === "schweiz") {
-
-                return (
-                    searchText.includes("schweiz") ||
-                    searchText.includes("zürich") ||
-                    searchText.includes("bern") ||
-                    searchText.includes("basel") ||
-                    searchText.includes("luzern") ||
-                    searchText.includes("winterthur") ||
-                    searchText.includes("st. gallen") ||
-                    searchText.includes("genf") ||
-                    searchText.includes("lausanne") ||
-                    searchText.includes("bundesrat")
-                );
-
-            }
-
-
-            /* Welt */
-
-            if (selectedTopic === "welt") {
-
-                return (
-                    searchText.includes("usa") ||
-                    searchText.includes("europa") ||
-                    searchText.includes("china") ||
-                    searchText.includes("russland") ||
-                    searchText.includes("ukraine") ||
-                    searchText.includes("israel") ||
-                    searchText.includes("frankreich") ||
-                    searchText.includes("deutschland") ||
-                    searchText.includes("italien") ||
-                    searchText.includes("grossbritannien")
-                );
-
-            }
-
-
-            /* Sport */
-
-            if (selectedTopic === "sport") {
-
-                return (
-                    searchText.includes("sport") ||
-                    searchText.includes("fussball") ||
-                    searchText.includes("fußball") ||
-                    searchText.includes("hockey") ||
-                    searchText.includes("tennis") ||
-                    searchText.includes("ski") ||
-                    searchText.includes("formel 1") ||
-                    searchText.includes("champions league") ||
-                    searchText.includes("super league") ||
-                    searchText.includes("nati")
-                );
-
-            }
-
-
-            /* Wirtschaft */
-
-            if (selectedTopic === "wirtschaft") {
-
-                return (
-                    searchText.includes("wirtschaft") ||
-                    searchText.includes("börse") ||
-                    searchText.includes("aktie") ||
-                    searchText.includes("bitcoin") ||
-                    searchText.includes("krypto") ||
-                    searchText.includes("unternehmen") ||
-                    searchText.includes("firma") ||
-                    searchText.includes("bank") ||
-                    searchText.includes("franken") ||
-                    searchText.includes("preis")
-                );
-
-            }
-
-
-            /* Politik */
-
-            if (selectedTopic === "politik") {
-
-                return (
-                    searchText.includes("politik") ||
-                    searchText.includes("bundesrat") ||
-                    searchText.includes("parlament") ||
-                    searchText.includes("regierung") ||
-                    searchText.includes("wahl") ||
-                    searchText.includes("abstimmung") ||
-                    searchText.includes("präsident") ||
-                    searchText.includes("minister")
-                );
-
-            }
-
-
-            /* Technik */
-
-            if (selectedTopic === "technik") {
-
-                return (
-                    searchText.includes("technik") ||
-                    searchText.includes("technologie") ||
-                    searchText.includes("ki") ||
-                    searchText.includes("künstliche intelligenz") ||
-                    searchText.includes("apple") ||
-                    searchText.includes("google") ||
-                    searchText.includes("microsoft") ||
-                    searchText.includes("chatgpt") ||
-                    searchText.includes("iphone") ||
-                    searchText.includes("software")
-                );
-
-            }
-
-
-            /* Unterhaltung */
-
-            if (selectedTopic === "unterhaltung") {
-
-                return (
-                    searchText.includes("film") ||
-                    searchText.includes("musik") ||
-                    searchText.includes("star") ||
-                    searchText.includes("promi") ||
-                    searchText.includes("sänger") ||
-                    searchText.includes("schauspiel") ||
-                    searchText.includes("serie") ||
-                    searchText.includes("netflix") ||
-                    searchText.includes("kino") ||
-                    searchText.includes("show")
-                );
-
-            }
-
-
-            return true;
-
-        });
-
-
-    renderNews(filteredArticles);
+    });
 
 }
 
 
-/* -----------------------------
-   EVENTS
------------------------------ */
+// C: Wetter
+function loadWeather() {
+
+    const url =
+        `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=1&timezone=Europe/Zurich`;
+
+    $.getJSON(url, function (data) {
+
+        const maxTemp =
+            data.daily.temperature_2m_max[0];
+
+        const minTemp =
+            data.daily.temperature_2m_min[0];
+
+        const rain =
+            data.daily.precipitation_sum[0];
+
+        $("#weather-result").html(`
+            Ort: Zürich, CH<br>
+            Tmax: ${maxTemp} °C<br>
+            Tmin: ${minTemp} °C<br>
+            Niederschlag: ${rain} mm
+        `);
+
+    });
+
+}
 
 
-/* News aktualisieren */
+// D: Strom-Tankstellen
+function loadChargingStations() {
 
-refreshButton.addEventListener(
-    "click",
-    loadNews
-);
+    const url =
+        "https://data.geo.admin.ch/ch.bfe.ladestellen-elektromobilitaet/data/ch.bfe.ladestellen-elektromobilitaet.json";
+
+    $("#charging-result").text("Ladestationen werden geladen...");
+
+    $.getJSON(url)
+
+        .done(function (data) {
+
+            console.log("API funktioniert!");
+            console.log(data);
+
+            $("#charging-result").text(
+                "Daten erfolgreich geladen!"
+            );
+
+        })
+
+        .fail(function (xhr, status, error) {
+
+            console.log("Fehler:", status, error);
+
+            $("#charging-result").text(
+                "Fehler beim Laden der Ladestationen."
+            );
+
+        });
+
+}
 
 
-/* Themenfilter ändern */
+// Entfernung berechnen
+function getDistance(lat1, lon1, lat2, lon2) {
 
-topicFilter.addEventListener(
-    "change",
-    applyFilter
-);
+    const R = 6371;
+
+    const dLat =
+        (lat2 - lat1) * Math.PI / 180;
+
+    const dLon =
+        (lon2 - lon1) * Math.PI / 180;
+
+    const a =
+        Math.sin(dLat / 2) *
+        Math.sin(dLat / 2) +
+
+        Math.cos(lat1 * Math.PI / 180) *
+        Math.cos(lat2 * Math.PI / 180) *
+
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+
+    const c =
+        2 * Math.atan2(
+            Math.sqrt(a),
+            Math.sqrt(1 - a)
+        );
+
+    return R * c;
+}
 
 
-/* -----------------------------
-   START
------------------------------ */
+// E: Karte
+function loadMap() {
 
+    if (map) {
+        map.remove();
+    }
 
-/* News direkt beim Öffnen laden */
+    // Karte erstellen und auf Zürich zentrieren
+    map = L.map("map").setView(
+        [LAT, LON],
+        13
+    );
 
-loadNews();
+    // Schweizer Karte von geo.admin.ch laden
+    L.tileLayer(
+        "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
+        {
+            attribution: "&copy; swisstopo",
+            maxZoom: 18
+        }
+    ).addTo(map);
 
+    // Marker für Zürich
+    L.marker([LAT, LON])
+        .addTo(map)
+        .bindPopup("Zürich")
+        .openPopup();
 
-/* Alle 5 Minuten aktualisieren */
+}
 
-setInterval(
-    loadNews,
-    5 * 60 * 1000
-);
+// Lieblingstier laden
+function load_lieblings_Tier() {
+
+    const url = "https://www.bing.com/images/search?q=quokka";
+
+    window.open(url, "_blank");
+
+}
+
+// Button mit Funktion verbinden
+$(document).ready(function () {
+
+    $("#tier-button").click(function () {
+
+        load_lieblings_Tier();
+
+    });
+
+});
+
+// Formular absenden
+function sende_Formular() { 
+    const url = "https://webhook.site/3c46d699-4470-457b-adb8-57978ee5d011";
+    window.open(url, "blank");
+}
+
+// Button Fomular mit Funktion verbinden
+$(document).ready(function () {
+
+    $("#absendenButton").click(function () {
+
+        sende_Formular();
+
+    });
+
+});
