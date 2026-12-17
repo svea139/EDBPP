@@ -1,0 +1,343 @@
+:root {
+    --salmon: #FE938C;
+    --blush: #EDAF97;
+    --taupe: #C49792;
+    --lilac: #AD91A3;
+    --lilac-dark: #9D91A3;
+
+    --background: #fff8f7;
+    --surface: #ffffff;
+    --text: #332c31;
+    --muted: #74686f;
+    --border: #eadbdc;
+}
+
+/* =========================
+   GRUNDLAYOUT
+========================= */
+
+body {
+    margin: 0;
+    background-color: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+main {
+    min-height: 70vh;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+header {
+    background: linear-gradient(
+        135deg,
+        var(--salmon),
+        var(--blush),
+        var(--taupe),
+        var(--lilac)
+    ) !important;
+
+    color: white !important;
+}
+
+header h1 {
+    color: white;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+header .lead {
+    color: white;
+}
+
+header .text-white-50 {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+
+/* =========================
+   TITEL
+========================= */
+
+main h2 {
+    color: var(--lilac-dark);
+    font-weight: 700;
+}
+
+
+/* =========================
+   FILTER
+========================= */
+
+.form-label {
+    font-weight: 600;
+    color: var(--lilac-dark);
+}
+
+.form-select {
+    border-radius: 12px;
+    border: 2px solid var(--blush);
+    padding: 12px 16px;
+    background-color: white;
+    color: var(--text);
+}
+
+.form-select:hover {
+    border-color: var(--taupe);
+}
+
+.form-select:focus {
+    border-color: var(--lilac);
+    box-shadow: 0 0 0 0.2rem rgba(173, 145, 163, 0.25);
+}
+
+
+/* =========================
+   NEWS KARTEN
+========================= */
+
+.news-card {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background-color: var(--surface);
+    overflow: hidden;
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.news-card:hover {
+    transform: translateY(-6px);
+
+    box-shadow:
+        0 16px 35px rgba(157, 145, 163, 0.22);
+
+    border-color: var(--blush);
+}
+
+.news-card .card-body {
+    padding: 24px;
+}
+
+
+/* =========================
+   NEWS TITEL
+========================= */
+
+.news-card h3 {
+    color: var(--text);
+    line-height: 1.4;
+    font-weight: 700;
+}
+
+.news-card .text-secondary {
+    color: var(--muted) !important;
+}
+
+
+/* =========================
+   BADGE "20 MINUTEN"
+========================= */
+
+.badge {
+    border-radius: 20px;
+    padding: 8px 13px;
+    font-size: 0.75rem;
+}
+
+/* Bootstrap rot überschreiben */
+
+.text-bg-danger {
+    background-color: var(--salmon) !important;
+    color: #332c31 !important;
+}
+
+
+/* =========================
+   HAUPT-BUTTON
+========================= */
+
+.btn-primary {
+    background-color: var(--lilac);
+    border-color: var(--lilac);
+
+    border-radius: 12px;
+    padding: 10px 18px;
+
+    font-weight: 600;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--lilac-dark);
+    border-color: var(--lilac-dark);
+
+    transform: translateY(-2px);
+}
+
+.btn-primary:active {
+    background-color: var(--taupe) !important;
+    border-color: var(--taupe) !important;
+}
+
+
+/* =========================
+   ARTIKEL-LESEN BUTTON
+========================= */
+
+.btn-outline-primary {
+    color: var(--lilac-dark);
+    border-color: var(--lilac);
+
+    border-radius: 12px;
+
+    font-weight: 600;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--lilac);
+    border-color: var(--lilac);
+
+    color: white;
+}
+
+
+/* =========================
+   LADEANZEIGE
+========================= */
+
+.alert-info {
+    background-color: #f5e8e5;
+    color: var(--taupe);
+    border-left: 5px solid var(--blush);
+}
+
+
+/* =========================
+   FEHLERMELDUNG
+========================= */
+
+.alert-danger {
+    background-color: #ffe9e7;
+    color: #844b49;
+    border-left: 5px solid var(--salmon);
+}
+
+
+/* =========================
+   KEINE NEWS GEFUNDEN
+========================= */
+
+.alert-warning {
+    background-color: #f3e9ed;
+    color: var(--lilac-dark);
+    border-left: 5px solid var(--lilac);
+}
+
+
+/* =========================
+   ALLE ALERTS
+========================= */
+
+.alert {
+    border-radius: 14px;
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+footer {
+    background: linear-gradient(
+        90deg,
+        #fff5f3,
+        #f4e9ed
+    ) !important;
+
+    border-top: 1px solid var(--border) !important;
+}
+
+footer p:first-child {
+    color: var(--lilac-dark);
+    font-weight: 700;
+}
+
+footer .text-secondary {
+    color: var(--muted) !important;
+}
+
+
+/* =========================
+   MARKIERUNG
+========================= */
+
+::selection {
+    background-color: var(--salmon);
+    color: var(--text);
+}
+
+
+/* =========================
+   SCROLLBAR
+========================= */
+
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f7efef;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--taupe);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--lilac);
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+
+    header .container {
+        padding-top: 40px !important;
+        padding-bottom: 40px !important;
+    }
+
+    header h1 {
+        font-size: 2.2rem;
+    }
+
+    .d-flex.justify-content-between {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 16px;
+    }
+
+    #refreshNews {
+        width: 100%;
+    }
+
+    .news-card .card-body {
+        padding: 20px;
+    }
+}
